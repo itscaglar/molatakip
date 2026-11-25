@@ -42,16 +42,12 @@
 			</CodeBlock.Content>
 		</CodeBlock.Root>
 	{:else}
-		<p class="text-lg">Lütfen giriş yapın veya kayıt olun.</p>
+		<p class="text-lg">Lütfen giriş yapın</p>
 		<div class="flex gap-4">
 			<div class="flex gap-2">
 				<Button href="sign-in" variant="outline">
 					<UserRoundPlus />
 					Giriş Yap
-				</Button>
-				<Button href="sign-up" variant="outline">
-					<UserRoundPlus />
-					Kayıt Ol
 				</Button>
 			</div>
 		</div>

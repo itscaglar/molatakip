@@ -4,34 +4,6 @@ import { createAuthClient } from 'better-auth/svelte';
 
 export const authClient = createAuthClient();
 
-export const signUpWithEmailAndPassword = async (
-	name: string,
-	email: string,
-	password: string,
-	callbackURL: string = '/'
-) => {
-	const { data, error } = await authClient.signUp.email(
-		{
-			name,
-			email,
-			password,
-			callbackURL
-		},
-		{
-			onSuccess: async () => {
-				await refreshAll();
-				// @ts-expect-error: SvelteKit dinamik string değişkenleri doğrudan kabul etmez
-				await goto(resolve(callbackURL));
-			},
-			onError: (ctx) => {
-				console.error('Sign-up error:', ctx.error.message);
-			}
-		}
-	);
-
-	return { data, error };
-};
-
 export const signInWithEmailAndPassword = async (
 	email: string,
 	password: string,

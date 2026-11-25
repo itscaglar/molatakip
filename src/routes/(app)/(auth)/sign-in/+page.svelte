@@ -29,7 +29,6 @@
 		<Card.Header>
 			<Card.Title>Giriş Yapın</Card.Title>
 			<Card.Action>
-				<Button variant="link" href="/sign-up">Kayıt Ol</Button>
 				<Button variant="link" href="/">Ana Sayfa</Button>
 			</Card.Action>
 		</Card.Header>
