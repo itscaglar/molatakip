@@ -4,17 +4,17 @@ import postgres from 'postgres';
 import { PGlite } from '@electric-sql/pglite';
 import * as schema from './schema';
 import { DATABASE_URL } from '$app/env/private';
+import { building } from '$app/env';
 
 function createDb() {
-	// Local test için PGLite kullanıyorum
 	if (!DATABASE_URL) {
+		if (!building && process.env.NODE_ENV === 'production')
+			throw new Error('DATABASE_URL is not set in PRODUCTION');
+
 		const client = new PGlite('./.local-pgdata');
 		return drizzlePglite(client, { schema });
 	}
 
-	if (!DATABASE_URL) throw new Error('DATABASE_URL is not set');
-
-	// Production için Postgres kullanıyorum
 	const client = postgres(DATABASE_URL);
 	return drizzlePg(client, { schema });
 }
