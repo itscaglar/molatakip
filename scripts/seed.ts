@@ -1,4 +1,4 @@
-import('dotenv/config');
+import 'dotenv/config';
 import { PGlite } from '@electric-sql/pglite';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { betterAuth } from 'better-auth/minimal';
@@ -9,6 +9,8 @@ import * as schema from '../src/lib/server/db/schema';
 import { eq } from 'drizzle-orm';
 
 const { DATABASE_URL, ORIGIN, BETTER_AUTH_SECRET } = process.env;
+
+const DEFAULT_PASSWORD = '12345678';
 
 function createDb() {
 	if (!DATABASE_URL) {
@@ -28,53 +30,59 @@ const auth = betterAuth({
 	baseURL: ORIGIN,
 	secret: BETTER_AUTH_SECRET,
 	database: drizzleAdapter(db, { provider: 'pg' }),
-	emailAndPassword: { enabled: true, requireEmailVerification: false }
+	emailAndPassword: {
+		enabled: true,
+		requireEmailVerification: false
+	}
 });
 
-function generatePassword(length = 16): string {
-	const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
-	const randomValues = new Uint32Array(length);
-	crypto.getRandomValues(randomValues);
+type Role = 'manager' | 'personel';
 
-	return Array.from(randomValues, (val) => chars[val % chars.length]).join('');
-}
+type SeedUser = {
+	name: string;
+	email: string;
+	role: Role;
+};
 
-const SUDO_NAME = process.env.SEED_SUDO_NAME ?? 'Baş Yönetici';
-const SUDO_EMAIL = process.env.SEED_SUDO_EMAIL ?? 'sistem@molatakip.com';
-const SUDO_PASS = process.env.SEED_SUDO_PASS ?? generatePassword();
+const SEED_USERS: SeedUser[] = [
+	{ name: 'Ayşegül', email: 'mudur@molatakip.com', role: 'manager' },
+	{ name: 'Ali', email: 'ali@molatakip.com', role: 'personel' },
+	{ name: 'Deniz', email: 'deniz@molatakip.com', role: 'personel' },
+	{ name: 'Yağmur', email: 'yagmur@molatakip.com', role: 'personel' }
+];
 
-export async function seed() {
-	const [existingByEmail] = await db
+async function seedUser({ name, email, role }: SeedUser) {
+	const [existing] = await db
 		.select({ id: schema.user.id, role: schema.user.role })
 		.from(schema.user)
-		.where(eq(schema.user.email, SUDO_EMAIL))
+		.where(eq(schema.user.email, email))
 		.limit(1);
 
-	if (existingByEmail) {
-		if (existingByEmail.role !== 'admin') {
-			await db
-				.update(schema.user)
-				.set({ role: 'admin' })
-				.where(eq(schema.user.id, existingByEmail.id));
+	if (existing) {
+		if (existing.role !== role) {
+			await db.update(schema.user).set({ role }).where(eq(schema.user.id, existing.id));
+			console.log(`Rol güncellendi: ${email} -> ${role}`);
+		} else {
+			console.log(`Zaten var, atlandı: ${email}`);
 		}
-		return existingByEmail;
+		return;
 	}
 
-	const created = await auth.api.signUpEmail({
-		body: {
-			name: SUDO_NAME,
-			email: SUDO_EMAIL,
-			password: SUDO_PASS,
-		},
+	await auth.api.signUpEmail({
+		body: { name, email, password: DEFAULT_PASSWORD }
 	});
 
 	await db
 		.update(schema.user)
-		.set({ role: 'admin', emailVerified: true })
-		.where(eq(schema.user.email, SUDO_EMAIL));
+		.set({ role, emailVerified: true })
+		.where(eq(schema.user.email, email));
 
-	if (!process.env.SEED_SUDO_PASS) {
-		console.log(`Generated sudo admin (${SUDO_EMAIL}) password: ${SUDO_PASS}`);
+	console.log(`Oluşturuldu: ${email} (${role})`);
+}
+
+export async function seed() {
+	for (const u of SEED_USERS) {
+		await seedUser(u);
 	}
 }
 
