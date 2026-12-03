@@ -1,12 +1,13 @@
-import type { User, Session } from 'better-auth';
-
 // See https://svelte.dev/docs/kit/types#app.d.ts
+
+import type { auth } from '#lib/server/auth.ts';
+
 // for information about these interfaces
 declare global {
 	namespace App {
 		interface Locals {
-			user?: User;
-			session?: Session;
+			user?: typeof auth.$Infer.Session.user;
+			session?: typeof auth.$Infer.Session.session;
 		}
 
 		// interface Error {}
