@@ -13,4 +13,6 @@
 </svelte:head>
 
 <ModeWatcher defaultMode="system" />
-{@render children()}
+<div class="min-h-dvh w-full pt-8">
+	{@render children()}
+</div>
