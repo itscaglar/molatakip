@@ -385,7 +385,7 @@
 			<form onsubmit={handleManualSubmit} class="flex items-center gap-2">
 				<Input
 					bind:value={manualCode}
-					placeholder="Örn: KIZILAY-MOLA-01"
+					placeholder="Örn: MOLA-01"
 					aria-label="Manuel QR kodu"
 					autocomplete="off"
 					disabled={disabled || isManualSubmitting}

@@ -19,8 +19,8 @@ try {
 }
 
 const PGLITE_DATA_DIR = './.local-pgdata';
-const DEV_PASSWORD = 'MolaTakip2026!';
-const DEFAULT_QR_CODE = 'KIZILAY-MOLA-01';
+const DEV_PASSWORD = '123456';
+const DEFAULT_QR_CODE = 'MOLA-01';
 const DEFAULT_QR_LABEL = 'Kızılay Şubesi - Mola Alanı';
 
 interface SeedUserDefinition {
