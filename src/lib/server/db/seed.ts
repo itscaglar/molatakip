@@ -207,7 +207,7 @@ async function seed(): Promise<void> {
 					qrPointId,
 					durationMinutes: 15,
 					bufferMinutes: TOTAL_BUFFER_MINUTES,
-					startedAt: minutesAgo(6),
+					startedAt: minutesAgo(12),
 					endedAt: null,
 					status: 'active',
 					workDate
