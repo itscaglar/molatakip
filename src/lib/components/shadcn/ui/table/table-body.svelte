@@ -7,17 +7,14 @@
 		class: className,
 		children,
 		...restProps
-	}: WithElementRef<HTMLAttributes<HTMLDivElement>> = $props();
+	}: WithElementRef<HTMLAttributes<HTMLTableSectionElement>> = $props();
 </script>
 
-<div
+<tbody
 	bind:this={ref}
-	data-slot="avatar-group"
-	class={cn(
-		'group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background',
-		className
-	)}
+	data-slot="table-body"
+	class={cn('[&_tr:last-child]:border-0', className)}
 	{...restProps}
 >
 	{@render children?.()}
-</div>
+</tbody>

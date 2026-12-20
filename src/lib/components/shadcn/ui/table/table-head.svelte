@@ -1,23 +1,23 @@
 <script lang="ts">
 	import { cn, type WithElementRef } from '#lib/components/shadcn/index.js';
-	import type { HTMLFieldsetAttributes } from 'svelte/elements';
+	import type { HTMLThAttributes } from 'svelte/elements';
 
 	let {
 		ref = $bindable(null),
 		class: className,
 		children,
 		...restProps
-	}: WithElementRef<HTMLFieldsetAttributes> = $props();
+	}: WithElementRef<HTMLThAttributes> = $props();
 </script>
 
-<fieldset
+<th
 	bind:this={ref}
-	data-slot="field-set"
+	data-slot="table-head"
 	class={cn(
-		'flex flex-col gap-6 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3',
+		'h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0',
 		className
 	)}
 	{...restProps}
 >
 	{@render children?.()}
-</fieldset>
+</th>

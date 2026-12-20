@@ -7,17 +7,14 @@
 		class: className,
 		children,
 		...restProps
-	}: WithElementRef<HTMLAttributes<HTMLDivElement>> = $props();
+	}: WithElementRef<HTMLAttributes<HTMLTableSectionElement>> = $props();
 </script>
 
-<div
+<thead
 	bind:this={ref}
-	data-slot="field-title"
-	class={cn(
-		'flex w-fit items-center gap-2 text-sm leading-snug font-medium group-data-[disabled=true]/field:opacity-50',
-		className
-	)}
+	data-slot="table-header"
+	class={cn('[&_tr]:border-b', className)}
 	{...restProps}
 >
 	{@render children?.()}
-</div>
+</thead>

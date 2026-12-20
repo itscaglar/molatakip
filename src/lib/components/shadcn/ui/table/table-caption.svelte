@@ -7,14 +7,14 @@
 		class: className,
 		children,
 		...restProps
-	}: WithElementRef<HTMLAttributes<HTMLDivElement>> = $props();
+	}: WithElementRef<HTMLAttributes<HTMLElement>> = $props();
 </script>
 
-<div
+<caption
 	bind:this={ref}
-	data-slot="field-content"
-	class={cn('group/field-content flex flex-1 flex-col gap-1 leading-snug', className)}
+	data-slot="table-caption"
+	class={cn('mt-4 text-sm text-muted-foreground', className)}
 	{...restProps}
 >
 	{@render children?.()}
-</div>
+</caption>
