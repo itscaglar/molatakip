@@ -6,7 +6,7 @@
 		CircleAlert,
 		Clock,
 		Coffee,
-		History,
+		RotateCcwClock,
 		QrCode,
 		Timer,
 		TriangleAlert
@@ -315,7 +315,7 @@
 			<CardHeader class="pb-1">
 				<div class="flex items-center justify-between gap-2">
 					<div class="flex items-center gap-2">
-						<History class="size-4 text-muted-foreground" />
+						<RotateCcwClock class="size-4 text-muted-foreground" />
 						<CardTitle class="text-base">Bugünkü Molalarım</CardTitle>
 					</div>
 					{#if dashboard.todayBreaks.length > 0}
