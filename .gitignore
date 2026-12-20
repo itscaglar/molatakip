@@ -25,3 +25,6 @@ vite.config.ts.timestamp-*
 
 # Local database
 .local-pgdata/
+
+# Drizzle
+/drizzle
