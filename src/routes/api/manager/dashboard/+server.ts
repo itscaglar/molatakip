@@ -1,11 +1,10 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { normalizeUserRole } from '#lib/breaks.ts';
 import { getManagerDashboardData } from '#lib/server/breaks.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
 	if (!locals.user || !locals.session) {
-		return json(
+		return Response.json(
 			{ error: 'Oturum açmanız gerekiyor.' },
 			{
 				status: 401,
@@ -15,7 +14,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 	}
 
 	if (normalizeUserRole(locals.user.role) !== 'manager') {
-		return json(
+		return Response.json(
 			{ error: 'Bu işlem için yönetici yetkisi gerekiyor.' },
 			{
 				status: 403,
@@ -26,7 +25,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 
 	const dashboard = await getManagerDashboardData();
 
-	return json(dashboard, {
+	return Response.json(dashboard, {
 		headers: { 'Cache-Control': 'no-store' }
 	});
 };

@@ -1,26 +1,25 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { normalizeUserRole } from '#lib/breaks.ts';
 import { getEmployeeDashboardData, scanQrForEmployee } from '#lib/server/breaks.ts';
 
 export const POST: RequestHandler = async ({ locals, request }) => {
 	if (!locals.user || !locals.session) {
-		return json({ ok: false, error: 'Oturum açmanız gerekiyor.' }, { status: 401 });
+		return Response.json({ ok: false, error: 'Oturum açmanız gerekiyor.' }, { status: 401 });
 	}
 
 	if (normalizeUserRole(locals.user.role) !== 'employee') {
-		return json({ ok: false, error: 'Bu işlem yalnızca çalışanlar içindir.' }, { status: 403 });
+		return Response.json({ ok: false, error: 'Bu işlem yalnızca çalışanlar içindir.' }, { status: 403 });
 	}
 
 	let rawBody: unknown;
 	try {
 		rawBody = await request.json();
 	} catch {
-		return json({ ok: false, error: 'Geçersiz istek verisi.' }, { status: 400 });
+		return Response.json({ ok: false, error: 'Geçersiz istek verisi.' }, { status: 400 });
 	}
 
 	if (typeof rawBody !== 'object' || rawBody === null) {
-		return json({ ok: false, error: 'Geçersiz istek verisi.' }, { status: 400 });
+		return Response.json({ ok: false, error: 'Geçersiz istek verisi.' }, { status: 400 });
 	}
 
 	const payload = rawBody as Record<string, unknown>;
@@ -38,7 +37,7 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 
 	const dashboard = await getEmployeeDashboardData(locals.user.id);
 
-	return json(
+	return Response.json(
 		{
 			...scanResult,
 			dashboard
