@@ -1,9 +1,5 @@
 {
 	"files.associations": {
 		"*.css": "tailwindcss"
-	},
-	"emmet.triggerExpansionOnTab": true,
-	"emmet.includeLanguages": {
-		"svelte": "html"
 	}
 }
