@@ -9,8 +9,8 @@ import {
 	STORE_NAME,
 	TOTAL_BUFFER_MINUTES,
 	type UserRole
-} from '../src/lib/breaks.ts';
-import * as schema from '../src/lib/server/db/schema.ts';
+} from '../../breaks.ts';
+import * as schema from './schema.ts';
 
 try {
 	process.loadEnvFile('.env');
