@@ -4,18 +4,18 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { sveltekitCookies } from 'better-auth/svelte-kit';
 import { getRequestEvent } from '$app/server';
 import { db } from '#lib/server/db/index.ts';
-import { ROLE_TYPES } from './db/schema';
 
 export const auth = betterAuth({
 	baseURL: ORIGIN,
 	secret: BETTER_AUTH_SECRET,
 	database: drizzleAdapter(db, { provider: 'pg' }),
-	emailAndPassword: { enabled: true, requireEmailVerification: false },
+	emailAndPassword: { enabled: true },
 	user: {
 		additionalFields: {
 			role: {
-				type: ROLE_TYPES,
-				defaultValue: 'user',
+				type: 'string',
+				required: false,
+				defaultValue: 'employee',
 				input: false
 			}
 		}
@@ -24,3 +24,6 @@ export const auth = betterAuth({
 		sveltekitCookies(getRequestEvent) // make sure this is the last plugin in the array
 	]
 });
+
+export type AuthUser = typeof auth.$Infer.Session.user;
+export type AuthSession = typeof auth.$Infer.Session.session;
