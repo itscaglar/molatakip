@@ -13,6 +13,7 @@ export const TOTAL_BUFFER_MINUTES = TRAVEL_BUFFER_MINUTES * 2;
 export type UserRole = 'manager' | 'employee';
 export type BreakStatus = 'active' | 'completed' | 'late';
 export type BreakPhase = 'normal' | 'buffer' | 'overdue';
+export type BreakStage = 'outbound' | 'break' | 'return' | 'overdue';
 
 export interface BreakTiming {
 	elapsedSeconds: number;
@@ -20,6 +21,12 @@ export interface BreakTiming {
 	allowedTotalSeconds: number;
 	remainingBaseSeconds: number;
 	remainingGraceSeconds: number;
+	outboundSeconds: number;
+	returnSeconds: number;
+	remainingOutboundSeconds: number;
+	remainingBreakSeconds: number;
+	remainingReturnSeconds: number;
+	stage: BreakStage;
 	phase: BreakPhase;
 	lateMinutes: number;
 	progressPercent: number;
@@ -195,15 +202,41 @@ export function computeBreakTiming(
 	const elapsedSeconds = Math.floor(elapsedMs / 1000);
 
 	const baseDurationSeconds = Math.max(0, durationMinutes * 60);
-	const allowedTotalSeconds = Math.max(0, (durationMinutes + bufferMinutes) * 60);
+	const bufferSeconds = Math.max(0, bufferMinutes * 60);
+	const allowedTotalSeconds = baseDurationSeconds + bufferSeconds;
+
+	const outboundSeconds = Math.floor(bufferSeconds / 2);
+	const returnSeconds = bufferSeconds - outboundSeconds;
+	const breakEndSeconds = outboundSeconds + baseDurationSeconds;
 
 	const remainingBaseSeconds = Math.max(0, baseDurationSeconds - elapsedSeconds);
 	const remainingGraceSeconds = Math.max(0, allowedTotalSeconds - elapsedSeconds);
 
+	const remainingOutboundSeconds = Math.max(0, outboundSeconds - elapsedSeconds);
+	const remainingBreakSeconds =
+		elapsedSeconds < outboundSeconds
+			? baseDurationSeconds
+			: Math.max(0, breakEndSeconds - elapsedSeconds);
+	const remainingReturnSeconds =
+		elapsedSeconds < breakEndSeconds
+			? returnSeconds
+			: Math.max(0, allowedTotalSeconds - elapsedSeconds);
+
+	let stage: BreakStage;
+	if (elapsedSeconds < outboundSeconds) {
+		stage = 'outbound';
+	} else if (elapsedSeconds < breakEndSeconds) {
+		stage = 'break';
+	} else if (elapsedSeconds <= allowedTotalSeconds) {
+		stage = 'return';
+	} else {
+		stage = 'overdue';
+	}
+
 	let phase: BreakPhase;
-	if (elapsedSeconds > allowedTotalSeconds) {
+	if (stage === 'overdue') {
 		phase = 'overdue';
-	} else if (elapsedSeconds >= baseDurationSeconds && bufferMinutes > 0) {
+	} else if (stage === 'return' && returnSeconds > 0) {
 		phase = 'buffer';
 	} else {
 		phase = 'normal';
@@ -225,6 +258,12 @@ export function computeBreakTiming(
 		allowedTotalSeconds,
 		remainingBaseSeconds,
 		remainingGraceSeconds,
+		outboundSeconds,
+		returnSeconds,
+		remainingOutboundSeconds,
+		remainingBreakSeconds,
+		remainingReturnSeconds,
+		stage,
 		phase,
 		lateMinutes,
 		progressPercent

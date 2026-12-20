@@ -138,10 +138,11 @@
 		{#if activeBreak && activeTiming}
 			<Card
 				class={[
-					activeTiming.phase === 'normal' && 'ring-primary/25',
-					activeTiming.phase === 'buffer' &&
+					(activeTiming.stage === 'outbound' || activeTiming.stage === 'break') &&
+						'ring-primary/25',
+					activeTiming.stage === 'return' &&
 						'bg-amber-50/50 ring-amber-500/40 dark:bg-amber-950/20',
-					activeTiming.phase === 'overdue' && 'bg-destructive/5 ring-destructive/50'
+					activeTiming.stage === 'overdue' && 'bg-destructive/5 ring-destructive/50'
 				]}
 			>
 				<CardHeader class="pb-1">
@@ -150,26 +151,31 @@
 							<Timer
 								class={[
 									'size-4',
-									activeTiming.phase === 'normal' && 'text-primary',
-									activeTiming.phase === 'buffer' && 'text-amber-600 dark:text-amber-400',
-									activeTiming.phase === 'overdue' && 'text-destructive'
+									(activeTiming.stage === 'outbound' || activeTiming.stage === 'break') &&
+										'text-primary',
+									activeTiming.stage === 'return' && 'text-amber-600 dark:text-amber-400',
+									activeTiming.stage === 'overdue' && 'text-destructive'
 								]}
 							/>
 							<CardTitle class="text-base">
-								{#if activeTiming.phase === 'overdue'}
+								{#if activeTiming.stage === 'overdue'}
 									Mola Süresi Aşıldı
-								{:else if activeTiming.phase === 'buffer'}
-									Yol Süresi İçindesiniz
+								{:else if activeTiming.stage === 'return'}
+									Dönüş Yol Süresi
+								{:else if activeTiming.stage === 'outbound'}
+									Gidiş Yol Süresi
 								{:else}
 									Moladasınız
 								{/if}
 							</CardTitle>
 						</div>
 
-						{#if activeTiming.phase === 'overdue'}
+						{#if activeTiming.stage === 'overdue'}
 							<Badge variant="destructive">Gecikmeli</Badge>
-						{:else if activeTiming.phase === 'buffer'}
-							<Badge class="bg-amber-500 text-white hover:bg-amber-500">Yol Süresi</Badge>
+						{:else if activeTiming.stage === 'return'}
+							<Badge class="bg-amber-500 text-white hover:bg-amber-500">Dönüş Yolu</Badge>
+						{:else if activeTiming.stage === 'outbound'}
+							<Badge variant="secondary" class="bg-primary/15 text-primary">Gidiş Yolu</Badge>
 						{:else}
 							<Badge>Aktif</Badge>
 						{/if}
@@ -177,47 +183,114 @@
 				</CardHeader>
 
 				<CardContent class="space-y-4">
-					<div class="text-center">
-						{#if activeTiming.phase === 'normal'}
-							<p class="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-								Kalan süre
-							</p>
-							<p class="mt-1 text-4xl font-bold tracking-tight text-foreground tabular-nums">
-								{formatCountdown(activeTiming.remainingBaseSeconds)}
-							</p>
-						{:else if activeTiming.phase === 'buffer'}
-							<p
-								class="text-xs font-medium tracking-wide text-amber-700 uppercase dark:text-amber-300"
+					<!-- 3-Stage Sequential Timer: Outbound (Left) -> Break (Center) -> Return (Right) -->
+					<div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-2">
+						<!-- Left: Outbound Travel -->
+						<div
+							class={[
+								'flex flex-col items-center justify-center rounded-lg border px-2 py-2.5 text-center transition-colors',
+								activeTiming.stage === 'outbound'
+									? 'border-primary/40 bg-primary/10 text-primary ring-1 ring-primary/20'
+									: 'border-border/60 bg-muted/40 text-muted-foreground opacity-70'
+							]}
+						>
+							<span class="text-[10px] leading-tight font-medium tracking-wide uppercase">
+								Gidiş Yolu
+							</span>
+							<span class="mt-1 text-base font-semibold tracking-tight tabular-nums">
+								{formatCountdown(activeTiming.remainingOutboundSeconds)}
+							</span>
+						</div>
+
+						<!-- Center: Main Remaining Break Duration -->
+						<div
+							class={[
+								'flex min-w-29 flex-col items-center justify-center rounded-xl border px-3 py-2.5 text-center transition-colors',
+								activeTiming.stage === 'break' &&
+									'border-primary/40 bg-primary/5 text-foreground ring-1 ring-primary/20',
+								activeTiming.stage === 'outbound' &&
+									'border-border/70 bg-background text-foreground',
+								activeTiming.stage === 'return' &&
+									'border-border/60 bg-muted/40 text-muted-foreground opacity-75',
+								activeTiming.stage === 'overdue' &&
+									'border-destructive/40 bg-destructive/10 text-destructive ring-1 ring-destructive/20'
+							]}
+						>
+							<span
+								class={[
+									'text-[10px] leading-tight font-medium tracking-wide uppercase',
+									activeTiming.stage === 'overdue'
+										? 'text-destructive'
+										: activeTiming.stage === 'break'
+											? 'text-primary'
+											: 'text-muted-foreground'
+								]}
 							>
-								Kalan yol süresi
-							</p>
-							<p
-								class="mt-1 text-4xl font-bold tracking-tight text-amber-700 tabular-nums dark:text-amber-300"
-							>
-								{formatCountdown(activeTiming.remainingGraceSeconds)}
-							</p>
-						{:else}
-							<p class="text-xs font-medium tracking-wide text-destructive uppercase">
-								Gecikme süresi
-							</p>
-							<p class="mt-1 text-4xl font-bold tracking-tight text-destructive tabular-nums">
-								+{formatCountdown(activeTiming.elapsedSeconds - activeTiming.allowedTotalSeconds)}
-							</p>
-							<p class="mt-0.5 text-xs font-semibold text-destructive">
-								{activeTiming.lateMinutes} dk gecikme
-							</p>
-						{/if}
+								{activeTiming.stage === 'overdue' ? 'Gecikme' : 'Kalan Süre'}
+							</span>
+							{#if activeTiming.stage === 'overdue'}
+								<span
+									class="mt-0.5 text-3xl font-bold tracking-tight text-destructive tabular-nums sm:text-4xl"
+								>
+									+{formatCountdown(activeTiming.elapsedSeconds - activeTiming.allowedTotalSeconds)}
+								</span>
+							{:else}
+								<span class="mt-0.5 text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
+									{formatCountdown(activeTiming.remainingBreakSeconds)}
+								</span>
+							{/if}
+						</div>
+
+						<!-- Right: Return Travel -->
+						<div
+							class={[
+								'flex flex-col items-center justify-center rounded-lg border px-2 py-2.5 text-center transition-colors',
+								activeTiming.stage === 'return' &&
+									'border-amber-500/50 bg-amber-500/15 text-amber-800 ring-1 ring-amber-500/30 dark:text-amber-200',
+								(activeTiming.stage === 'outbound' || activeTiming.stage === 'break') &&
+									'border-border/70 bg-background text-muted-foreground',
+								activeTiming.stage === 'overdue' &&
+									'border-destructive/30 bg-destructive/5 text-destructive/75 opacity-80'
+							]}
+						>
+							<span class="text-[10px] leading-tight font-medium tracking-wide uppercase">
+								Dönüş Yolu
+							</span>
+							<span class="mt-1 text-base font-semibold tracking-tight tabular-nums">
+								{formatCountdown(activeTiming.remainingReturnSeconds)}
+							</span>
+						</div>
 					</div>
 
 					<div class="space-y-1.5">
+						<p
+							class={[
+								'text-center text-xs font-medium',
+								activeTiming.stage === 'outbound' && 'text-primary',
+								activeTiming.stage === 'break' && 'text-muted-foreground',
+								activeTiming.stage === 'return' && 'text-amber-700 dark:text-amber-300',
+								activeTiming.stage === 'overdue' && 'text-destructive'
+							]}
+						>
+							{#if activeTiming.stage === 'outbound'}
+								Gidiş yol süresi sayılıyor
+							{:else if activeTiming.stage === 'break'}
+								Mola süresi devam ediyor
+							{:else if activeTiming.stage === 'return'}
+								Dönüş yol süresi — mola alanından ayrılın
+							{:else}
+								Mola süresi aşıldı — +{activeTiming.lateMinutes} dk gecikme
+							{/if}
+						</p>
+
 						<Progress
 							value={activeTiming.progressPercent}
 							max={100}
 							aria-label="Mola ilerleme durumu"
 							class={[
 								'h-3',
-								activeTiming.phase === 'buffer' && '**:data-[slot=progress-indicator]:bg-amber-500',
-								activeTiming.phase === 'overdue' &&
+								activeTiming.stage === 'return' && '**:data-[slot=progress-indicator]:bg-amber-500',
+								activeTiming.stage === 'overdue' &&
 									'**:data-[slot=progress-indicator]:bg-destructive'
 							]}
 						/>
@@ -229,23 +302,20 @@
 						</div>
 					</div>
 
-					{#if activeTiming.phase === 'buffer'}
+					{#if activeTiming.stage === 'return'}
 						<Alert class="border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200">
 							<TriangleAlert />
-							<AlertTitle>Yol süresi içindesiniz</AlertTitle>
+							<AlertTitle>Dönüş yol süresi — mola alanından ayrılın</AlertTitle>
 							<AlertDescription class="text-amber-800 dark:text-amber-200/90">
-								{activeBreak.bufferMinutes} dakikalık yol toleransından
-								{formatCountdown(activeTiming.remainingGraceSeconds)} kaldı. Lütfen iş yerinize dönüp
-								QR okutun.
+								Dönüş yol süresinden {formatCountdown(activeTiming.remainingReturnSeconds)} kaldı. Lütfen
+								iş yerinize dönüp QR okutun.
 							</AlertDescription>
 						</Alert>
-					{:else if activeTiming.phase === 'overdue'}
+					{:else if activeTiming.stage === 'overdue'}
 						<Alert variant="destructive" class="border-destructive/40 bg-destructive/10">
 							<CircleAlert />
-							<AlertTitle>Mola süresi aşıldı</AlertTitle>
-							<AlertDescription>
-								{activeTiming.lateMinutes} dk gecikme. Lütfen QR okutarak molayı bitirin.
-							</AlertDescription>
+							<AlertTitle>Mola süresi aşıldı — +{activeTiming.lateMinutes} dk gecikme</AlertTitle>
+							<AlertDescription>Lütfen QR okutarak molayı bitirin.</AlertDescription>
 						</Alert>
 					{/if}
 				</CardContent>
