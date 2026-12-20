@@ -5,6 +5,7 @@ node_modules
 .vercel
 .netlify
 .wrangler
+.cloudflare
 /.svelte-kit
 /build
 
@@ -22,11 +23,5 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-# PGLite
-/.local-pgdata
-
-# Drizzle
-/drizzle
-
-# To-do
-TODO.md
+# Local database
+.local-pgdata/

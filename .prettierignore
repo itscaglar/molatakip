@@ -8,7 +8,6 @@ bun.lockb
 # Miscellaneous
 /static/
 /drizzle/
-/.github/
 
-# Agents
-AGENTS.md
+# AI
+/.agents/
