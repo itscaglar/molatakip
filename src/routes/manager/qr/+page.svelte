@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { applyAction, deserialize, enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
@@ -78,7 +78,7 @@
 				const message =
 					typeof result.data?.message === 'string' ? result.data.message : 'QR kod silindi.';
 				toast.success(message);
-				await invalidateAll();
+				await refreshAll();
 			} else if (result.type === 'failure') {
 				const errorMessage =
 					typeof result.data?.error === 'string' ? result.data.error : 'QR kod silinemedi.';
